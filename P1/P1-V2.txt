@@ -1,0 +1,465 @@
+#include <Windows.h>	//Window class
+#include <gl/GL.h>		//OpenGl class
+#include <math.h>		//math class
+
+#define WINDOW_TITLE "Practical 1 Exercise"
+
+int qNo = 1;			//question number
+
+float x = 0, y = 0;		// Origin of circle (x, y) = (0, 0)
+float radius = 0.3;		// radius
+float angle = 0;		// angle (delta)
+float x2 = 0, y2 = 0;	// point on circle (x2, y2)
+float PI = 3.1429;		// PI 
+int noOfTri = 30;		// no of triangles within the circle
+
+
+LRESULT WINAPI WindowProcedure(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+	switch (msg)
+	{
+	case WM_DESTROY:
+		PostQuitMessage(0);
+		break;
+
+	case WM_KEYDOWN:
+		if (wParam == VK_ESCAPE)
+			PostQuitMessage(0);
+		else if (wParam == 0x30)
+			qNo = 0;
+		else if (wParam == 0x31)
+			qNo = 1;
+		else if (wParam == 0x32)
+			qNo = 2;
+		else if (wParam == 0x33)
+			qNo = 3;
+		else if (wParam == 0x34)
+			qNo = 4;
+		else if (wParam == 0x35)
+			qNo = 5;
+		else if (wParam == 0x36)
+			qNo = 6;
+		break;
+	default:
+		break;
+	}
+
+	return DefWindowProc(hWnd, msg, wParam, lParam);
+}
+//--------------------------------------------------------------------
+
+bool initPixelFormat(HDC hdc)
+{
+	PIXELFORMATDESCRIPTOR pfd;
+	ZeroMemory(&pfd, sizeof(PIXELFORMATDESCRIPTOR));
+
+	pfd.cAlphaBits = 8;
+	pfd.cColorBits = 32;
+	pfd.cDepthBits = 24;
+	pfd.cStencilBits = 0;
+
+	pfd.dwFlags = PFD_DOUBLEBUFFER | PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW;
+
+	pfd.iLayerType = PFD_MAIN_PLANE;
+	pfd.iPixelType = PFD_TYPE_RGBA;
+	pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
+	pfd.nVersion = 1;
+
+	// choose pixel format returns the number most similar pixel format available
+	int n = ChoosePixelFormat(hdc, &pfd);
+
+	// set pixel format returns whether it sucessfully set the pixel format
+	if (SetPixelFormat(hdc, n, &pfd))
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+//--------------------------------------------------------------------
+
+void p1Demo() {
+	glClearColor(0.0, 0.0, 0.0, 0.0);	//Clear background with BLACK
+	glClear(GL_COLOR_BUFFER_BIT);		//CLear the screeen with colour
+
+	/*
+	glPointSize(10.0);				//Set the point size
+	glBegin(GL_POINTS);
+	glLineWidth(10.0);				//Set the width of the line
+	glBegin(GL_LINES);
+
+	glBegin(GL_LINE_STRIP);
+	glBegin(GL_LINE_LOOP);
+	glBegin(GL_POLYGON);
+	*/
+
+	glBegin(GL_POLYGON);				//Begin to draw triangle
+	//Interpolation color red-blue-green
+	glColor3f(1.0, 0.0, 0.0);		//RED
+	glVertex2f(-0.5, 0.0);			//P1
+	glColor3f(0.0, 1.0, 0.0);		//GREEN
+	glVertex2f(0.0, 0.5);			//P2
+	glColor3f(0.0, 0.0, 1.0);		//BLUE
+	glVertex2f(0.5, 0.0);			//P3
+	glEnd();							//End Drawing
+}
+
+void pahangFlag() {
+	glClearColor(0.0, 0.0, 0.0, 0.0);	//Clear background with BLACK
+	glClear(GL_COLOR_BUFFER_BIT);		//CLear the screeen with colour
+
+	glBegin(GL_QUADS);					//Begin to draw quad
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(-0.5, 0.0);			//P1
+	glVertex2f(-0.5, 0.5);			//P2
+	glVertex2f(0.5, 0.5);			//P3
+	glVertex2f(0.5, 0.0);			//P4
+	glEnd();							//End Drawing
+
+
+	glBegin(GL_QUADS);					//Begin to draw quad
+	glColor3f(0.0, 0.0, 0.0);
+	glVertex2f(-0.5, -0.5);			//P1
+	glVertex2f(-0.5, 0.0);			//P2
+	glVertex2f(0.5, 0.0);			//P3
+	glVertex2f(0.5, -0.5);			//P4
+	glEnd();							//End Drawing
+
+
+	glBegin(GL_LINE_LOOP);				//Begin to draw quad
+	glColor3f(0.0, 0.0, 1.0);		//BLUE
+	glVertex2f(-0.5, 0.5);			//P1
+	glVertex2f(0.5, 0.5);			//P2
+	glVertex2f(0.5, -0.5);			//P3
+	glVertex2f(-0.5, -0.5);			//P4
+	glEnd();							//End Drawing
+}
+
+void N9Flag() {
+	//glClearColor(0.0, 0.0, 0.0, 0.0);
+	glClearColor(1.0, 1.0, 1.0, 0.0);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	//Yellow background of flag
+	glBegin(GL_QUADS);
+	glColor3f(1.0, 1.0, 0.0);
+	glVertex2f(-1.0, 1.0);
+	glVertex2f(1.0, 1.0);
+	glVertex2f(1.0, -0.25);
+	glVertex2f(-1.0, -0.25);
+	glEnd();
+
+	//Red Triangle
+	glBegin(GL_TRIANGLES);
+	glColor3f(1.0, 0.0, 0.0);
+	glVertex2f(-1.0, 1.0);
+	glVertex2f(0.0, 1.0);
+	glVertex2f(0.0, 0.5);
+	glEnd();
+
+	//Black Triangle 
+	glBegin(GL_TRIANGLES);
+	glColor3f(0.0, 0.0, 0.0);
+	glVertex2f(-1.0, 1.0);
+	glVertex2f(-1.0, 0.5);
+	glVertex2f(0.0, 0.5);
+	glEnd();
+
+}
+
+void EngFlag() {
+	glClearColor(0.0, 0.0, 0.0, 0.0);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	//Red BG
+	glBegin(GL_QUADS);
+	glColor3f(0.5, 0.1, 0.1);
+	//glColor3f(1.0, 0.0, 0.0);
+	glVertex2f(-1.0, 1.0);
+	glVertex2f(1.0, 1.0);
+	glVertex2f(1.0, -0.25);
+	glVertex2f(-1.0, -0.25);
+	glEnd();
+
+
+	//Quads Grey White	L-R-RBottom-LBottom    x-0.125 Y-0.5
+	glBegin(GL_QUADS);
+	glColor3f(0.8, 0.8, 0.8);
+	glVertex2f(-1.0, 1.0);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(-0.125, 1.0);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(-0.125, 0.5);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(-1.0, 0.5);
+	glEnd();
+
+	glBegin(GL_QUADS);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(0.125, 1.0);
+	glColor3f(0.8, 0.8, 0.8);
+	glVertex2f(1.0, 1.0);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(1.0, 0.5);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(0.125, 0.5);
+	glEnd();
+
+	// Bottom Y - 0.25
+	glBegin(GL_QUADS);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(0.125, 0.25);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(1.0, 0.25);
+
+	glColor3f(0.8, 0.8, 0.8);
+	glVertex2f(1.0, -0.25);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(0.125, -0.25);
+	glEnd();
+
+	glBegin(GL_QUADS);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(-1.0, 0.25);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(-0.125, 0.25);
+
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(-0.125, -0.25);
+	glColor3f(0.8, 0.8, 0.8);
+	glVertex2f(-1.0, -0.25);
+	glEnd();
+}
+
+void ScotlandFlag() {
+	glClearColor(0.0, 0.0, 0.0, 0.0);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	//white BG
+	glBegin(GL_QUADS);
+	glColor3f(1.0, 1.0, 1.0);
+	glVertex2f(-1.0, 1.0);
+	glVertex2f(1.0, 1.0);
+	glVertex2f(1.0, -0.25);
+	glVertex2f(-1.0, -0.25);
+	glEnd();
+
+
+	//Left	Triangles
+	glBegin(GL_TRIANGLES);
+	glColor3f(0.1, 0.5, 0.8);
+	glVertex2f(-1.0, 0.9);
+	glVertex2f(-0.25, 0.325);
+	glVertex2f(-1.0, -0.15);
+	glEnd();
+
+
+	//UP
+	glBegin(GL_TRIANGLES);
+	glColor3f(0.1, 0.5, 0.8);
+	glVertex2f(-0.75, 1.0);
+	glVertex2f(0.0, 0.425);
+	glVertex2f(0.75, 1.0);
+	glEnd();
+
+	//Right
+	glBegin(GL_TRIANGLES);
+	glColor3f(0.1, 0.5, 0.8);
+	glVertex2f(1.0, 0.9);
+
+	glVertex2f(0.25, 0.325);
+
+	glVertex2f(1.0, -0.15);
+	glEnd();
+
+	//Down
+	glBegin(GL_TRIANGLES);
+	glColor3f(0.1, 0.5, 0.8);
+	glVertex2f(0.75, -0.25);
+	glVertex2f(0.0, 0.25);
+	glVertex2f(-0.75, -0.25);
+	glEnd();
+}
+
+void JapanFlag() {
+	glClearColor(1.0, 1.0, 1.0, 0.0);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	// RED Circle
+	glBegin(GL_TRIANGLE_FAN);
+	glColor3f(1.0, 0.0, 0.0);
+	glVertex2f(x, y);			// origin of the circle (x, y) 
+
+	// for (angle = PI; angle <= (PI); angle += (PI) / noOfTri)			// for filled half circle
+	for (angle = 0; angle <= (2 * PI); angle += (2 * PI) / noOfTri) {
+		x2 = x = radius * cos(angle);
+		y2 = y + radius * sin(angle);
+		glVertex2f(x2, y2);
+	}
+	glEnd();
+	
+
+	/*
+	glBegin(GL_LINE_LOOP);
+	glColor3f(1.0, 0.0, 0.0);
+	// glVertex2f(x, y);			// origin of the circle (x, y) 
+
+	// for (angle = 0; angle <= (PI); angle += (PI) / noOfTri)			// for half circle 
+
+	for (angle = 0; angle <= (2 * PI); angle += (2 * PI) / noOfTri) {
+		x2 = x + radius * cos(angle);
+		y2 = y + radius * sin(angle);
+		glVertex2f(x2, y2);
+	}
+	glEnd();
+
+	*/
+
+	glBegin(GL_LINE_LOOP);				//Begin to draw quad
+	glColor3f(0.0, 0.0, 1.0);		//BLUE
+	glVertex2f(-0.7, 0.5);			//P1
+	glVertex2f(0.7, 0.5);			//P2
+	glVertex2f(0.7, -0.5);			//P3
+	glVertex2f(-0.7, -0.5);			//P4
+	glEnd();							//End Drawing
+}
+
+void SmileFace() {
+
+	glClearColor(1.0, 1.0, 1.0, 0.0);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	// Yellow Face
+	glBegin(GL_TRIANGLE_FAN);
+	glColor3f(1.0, 1.0, 0.0);
+	glVertex2f(x, y);			// origin of the circle (x, y) 
+	for (angle = 0; angle <= (2 * PI); angle += (2 * PI) / noOfTri) {
+		x2 = x = 1.0 * cos(angle);
+		y2 = y + 1.0 * sin(angle);
+		glVertex2f(x2, y2);
+	}
+	glEnd();
+
+	//Eyes
+	glPointSize(10.0);				//Set the point size
+	glBegin(GL_POINTS);
+	glLineWidth(10.0);				//Set the width of the line
+	glColor3f(0.0, 0.0, 0.0);
+	glVertex2f(-0.5, 0.2);
+	glVertex2f(0.5, 0.2);
+	glEnd();
+	
+
+	glBegin(GL_LINE_LOOP);
+	glColor3f(1.0, 0.0, 0.0);
+	// glVertex2f(x, y);			// origin of the circle (x, y) 
+
+	// for (angle = 0; angle <= (PI); angle += (PI) / noOfTri)			// for half circle 
+
+	for (angle = 0; angle <= (2 * PI); angle += (2 * PI) / noOfTri) {
+		x2 = x + radius * cos(angle);
+		y2 = y + radius * sin(angle);
+		glVertex2f(x2, y2);
+	}
+	glEnd();
+
+
+}
+
+void display()
+{
+	switch (qNo)
+	{
+	case 0:
+		p1Demo();
+		break;
+	case 1: 
+		pahangFlag();
+		break;
+	case 2:
+		N9Flag();
+		break;
+	case 3:
+		EngFlag();
+		break;
+	case 4:
+		ScotlandFlag();
+		break;
+	case 5:
+		JapanFlag();
+		break;
+	case 6:
+		SmileFace();
+		break;
+	default:
+		pahangFlag();
+		break;
+	}
+
+}
+//--------------------------------------------------------------------
+
+int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow)
+{
+	WNDCLASSEX wc;
+	ZeroMemory(&wc, sizeof(WNDCLASSEX));
+
+	wc.cbSize = sizeof(WNDCLASSEX);
+	wc.hInstance = GetModuleHandle(NULL);
+	wc.lpfnWndProc = WindowProcedure;
+	wc.lpszClassName = WINDOW_TITLE;
+	wc.style = CS_HREDRAW | CS_VREDRAW;
+
+	if (!RegisterClassEx(&wc)) return false;
+
+	HWND hWnd = CreateWindow(WINDOW_TITLE, WINDOW_TITLE,
+		WS_OVERLAPPEDWINDOW,
+		700, 10, 300, 300,
+		NULL, NULL, wc.hInstance, NULL);
+
+	//--------------------------------
+	//	Initialize window for OpenGL
+	//--------------------------------
+
+	HDC hdc = GetDC(hWnd);
+
+	//	initialize pixel format for the window
+	initPixelFormat(hdc);
+
+	//	get an openGL context
+	HGLRC hglrc = wglCreateContext(hdc);
+
+	//	make context current
+	if (!wglMakeCurrent(hdc, hglrc)) return false;
+
+	//--------------------------------
+	//	End initialization
+	//--------------------------------
+
+	ShowWindow(hWnd, nCmdShow);
+
+	MSG msg;
+	ZeroMemory(&msg, sizeof(msg));
+
+	while (true)
+	{
+		if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+		{
+			if (msg.message == WM_QUIT) break;
+
+			TranslateMessage(&msg);
+			DispatchMessage(&msg);
+		}
+
+		display();
+
+		SwapBuffers(hdc);
+	}
+
+	UnregisterClass(WINDOW_TITLE, wc.hInstance);
+
+	return true;
+}
+//--------------------------------------------------------------------

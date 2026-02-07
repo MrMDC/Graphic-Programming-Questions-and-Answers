@@ -1,0 +1,350 @@
+#include <Windows.h>	//Window class
+#include <gl/GL.h>		//OpenGl class
+#include <math.h>		//math class
+
+#define WINDOW_TITLE "P2 Demo"
+
+int qNo = 1;
+
+float tx = 0, ty = 0, tSpeed = 0.1;			// translate along the x and y axis with tSpeed 0.1
+float r = 1.0, g = 1.0, b = 1.0;			// color(r, b, b) white
+
+float r2 = 1.0, g2 = 1.0, b2 = 1.0;			// color(r, b, b) white
+
+float angle = 0.0;
+float x = 0;
+float y = 0;
+
+float pointSpeed = 0.01;
+float scale = 1.0, sSpeed = 0.0005;
+
+
+LRESULT WINAPI WindowProcedure(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+	switch (msg)
+	{
+	case WM_DESTROY:
+		PostQuitMessage(0);
+		break;
+
+	case WM_KEYDOWN:
+		if (wParam == VK_ESCAPE)
+			PostQuitMessage(0);
+		else if (wParam == VK_LEFT)			// when press LEFT arrow key
+			tx -= tSpeed;
+		else if (wParam == VK_RIGHT)		// when press RIGHT arrow key
+			tx += tSpeed;
+		else if (wParam == VK_DOWN)			// when press DOWN arrow key
+			ty -= tSpeed;
+		else if (wParam == VK_UP)			// when press UP arrow key
+			ty += tSpeed;
+		else if (wParam == 'R') {				// when press 'R' key
+			r = 1.0;
+			g = 0.0;
+			b = 0.0;
+		}
+		else if (wParam == 'G') {				// when press 'G' key
+			r = 0.0;
+			g = 1.0;
+			b = 0.0;
+		}
+		else if (wParam == 'B') {				// when press 'B' key
+			r = 0.0;
+			g = 0.0;
+			b = 1.0;
+		}
+		else if (wParam == VK_SPACE) {				// when press SPACE key
+			r = 1.0;
+			g = 1.0;
+			b = 1.0;
+
+			tx = 0.0;
+			ty = 0.0;
+		}
+
+		else if (wParam == 0x30)
+			qNo = 0;
+		else if (wParam == 0x31)
+			qNo = 1;
+		else if (wParam == 0x32)
+			qNo = 2;
+		else if (wParam == 0x33)
+			qNo = 3;
+		else if (wParam == 0x34)
+			qNo = 4;
+		else if (wParam == 0x35)
+			qNo = 5;
+		else if (wParam == 0x36)
+			qNo = 6;
+		else if (wParam == 0x37)
+			qNo = 7;
+		break;
+	default:
+		break;
+	}
+
+	return DefWindowProc(hWnd, msg, wParam, lParam);
+}
+//--------------------------------------------------------------------
+
+bool initPixelFormat(HDC hdc)
+{
+	PIXELFORMATDESCRIPTOR pfd;
+	ZeroMemory(&pfd, sizeof(PIXELFORMATDESCRIPTOR));
+
+	pfd.cAlphaBits = 8;
+	pfd.cColorBits = 32;
+	pfd.cDepthBits = 24;
+	pfd.cStencilBits = 0;
+
+	pfd.dwFlags = PFD_DOUBLEBUFFER | PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW;
+
+	pfd.iLayerType = PFD_MAIN_PLANE;
+	pfd.iPixelType = PFD_TYPE_RGBA;
+	pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
+	pfd.nVersion = 1;
+
+	// choose pixel format returns the number most similar pixel format available
+	int n = ChoosePixelFormat(hdc, &pfd);
+
+	// set pixel format returns whether it sucessfully set the pixel format
+	if (SetPixelFormat(hdc, n, &pfd))
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+//--------------------------------------------------------------------
+
+void p2Demo() {
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glColor3f(r, g, b);
+	glMatrixMode(GL_MODELVIEW);				//refer to the model view matrix
+	glLoadIdentity();						// reset all the transformation matrix
+	glTranslatef(-0.5, 0.5, 0.0);			// Tx(-0.5), Ty(0.5) -- go left, go up
+	glRotatef(90, 0.0, 0.0, 1.0);			// Rz(90) anti-clockwise along with z-axis
+	glScalef(0.5, 0.5, 1.0);				//Sx(0.5), Sy(0.5) - cannot put 0, since they will show not triangle 
+
+	//Triangle
+	glBegin(GL_TRIANGLES);
+	glVertex2f(-0.5, 0.0);
+	glVertex2f(0.0, 0.5);
+	glVertex2f(0.5, 0.0);
+	glEnd();
+
+	glLoadIdentity();					//reset transformation
+	glScalef(0.5, 0.5, 1.0);
+	//Quad
+	glBegin(GL_QUADS);
+	glVertex2f(-0.5, 0.0);
+	glVertex2f(-0.5, 0.5);
+	glVertex2f(0.5, 0.5);
+	glVertex2f(0.5, 0.0);
+	glEnd();
+}
+
+void p2q1() {
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glLoadIdentity();					// reset all the transformation matrix
+	glTranslatef(tx, ty, 0.0);			// Tx(-0.5), Ty(0.5) -- go left, go up
+
+	//Triangle
+	glBegin(GL_TRIANGLES);
+	glColor3f(r, g, b);					// color(r,g,b)
+	glVertex2f(-0.5, 0.0);
+	glVertex2f(0.0, 0.5);
+	glVertex2f(0.5, 0.0);
+	glEnd();
+
+}
+
+void p2q2() {
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glLoadIdentity();					// reset all the transformation matrix
+	glRotatef(angle, 0.0, 0.0, 1.0); // Rotate the star around the Z-axis
+
+	// Calculate gradient color values
+	r2 = (sin(angle * 0.1) + 1.0) * 0.5;
+	g2 = (cos(angle * 0.2) + 1.0) * 0.5;
+	b2 = (sin(angle * 0.3) + 1.0) * 0.5;
+
+	angle += 0.005;
+
+	glColor3f(r2, g2, b2);
+
+	// Star - Petagon
+	glBegin(GL_POLYGON);
+	glVertex2f(-0.125, 0.2);
+	glVertex2f(0.125, 0.2);
+	glVertex2f(0.2, -0.025);
+	glVertex2f(0.0, -0.2);
+	glVertex2f(-0.2, -0.025);
+	glEnd();
+
+	// Triangles
+	glBegin(GL_TRIANGLES);
+	glVertex2f(-0.125, 0.2);
+	glVertex2f(0.0, 0.6);
+	glVertex2f(0.125, 0.2);
+	glEnd();
+
+	glBegin(GL_TRIANGLES);
+	glVertex2f(0.125, 0.2);
+	glVertex2f(0.525, 0.2);
+	glVertex2f(0.2, -0.025);
+	glEnd();
+
+	glBegin(GL_TRIANGLES);
+	glVertex2f(0.2, -0.025);
+	glVertex2f(0.3, -0.425);
+	glVertex2f(0.0, -0.2);
+	glEnd();
+
+	glBegin(GL_TRIANGLES);
+	glVertex2f(0.0, -0.2);
+	glVertex2f(-0.3, -0.425);
+	glVertex2f(-0.2, -0.025);
+	glEnd();
+
+	glBegin(GL_TRIANGLES);
+	glVertex2f(-0.2, -0.025);
+	glVertex2f(-0.525, 0.2);
+	glVertex2f(-0.125, 0.2);
+	glEnd();
+
+}
+
+void p2q3() {
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glLoadIdentity();				
+	glRotatef(angle, 0.0, 0.0, 1.0);
+
+	angle += pointSpeed;
+
+	x = 0.5;
+	y = -0.3;
+
+	glPointSize(10.0);
+	glBegin(GL_POINTS);
+	glColor3f(1.0, 0.0, 0.0);
+	glVertex2f(x, y);
+	glEnd();
+
+}
+
+void p2q4() {
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glLoadIdentity();
+	glScalef(scale, scale, 1.0);
+
+	scale += sSpeed;
+
+	// Limit the scale factor
+	if (scale > 2.0 || scale < 0.1)
+		sSpeed *= -1.0; // Reverse the direction of scaling
+	
+	
+	glBegin(GL_QUADS);
+	glColor3f(1.0, 0.0, 0.0);
+	glVertex2f(-0.5, 0.5);
+	glVertex2f(0.5, 0.5);
+	glVertex2f(0.5, -0.5);
+	glVertex2f(-0.5, -0.5);
+	glEnd();
+}
+
+void display() 
+{
+	switch (qNo) {
+	case 0:
+		p2Demo();
+		break;
+	case 1:
+		p2q1();
+		break;
+	case 2:
+		p2q2();
+		break;
+	case 3:
+		p2q3();
+		break;
+	case 4:
+		p2q4();
+		break;
+	default:
+		p2Demo();
+		break;
+	}
+}
+//--------------------------------------------------------------------
+
+int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow)
+{
+	WNDCLASSEX wc;
+	ZeroMemory(&wc, sizeof(WNDCLASSEX));
+
+	wc.cbSize = sizeof(WNDCLASSEX);
+	wc.hInstance = GetModuleHandle(NULL);
+	wc.lpfnWndProc = WindowProcedure;
+	wc.lpszClassName = WINDOW_TITLE;
+	wc.style = CS_HREDRAW | CS_VREDRAW;
+
+	if (!RegisterClassEx(&wc)) return false;
+
+	HWND hWnd = CreateWindow(WINDOW_TITLE, WINDOW_TITLE,
+		WS_OVERLAPPEDWINDOW,
+		700, 10, 400, 400,
+		NULL, NULL, wc.hInstance, NULL);
+
+	//--------------------------------
+	//	Initialize window for OpenGL
+	//--------------------------------
+
+	HDC hdc = GetDC(hWnd);
+
+	//	initialize pixel format for the window
+	initPixelFormat(hdc);
+
+	//	get an openGL context
+	HGLRC hglrc = wglCreateContext(hdc);
+
+	//	make context current
+	if (!wglMakeCurrent(hdc, hglrc)) return false;
+
+	//--------------------------------
+	//	End initialization
+	//--------------------------------
+
+	ShowWindow(hWnd, nCmdShow);
+
+	MSG msg;
+	ZeroMemory(&msg, sizeof(msg));
+
+	while (true)
+	{
+		if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+		{
+			if (msg.message == WM_QUIT) break;
+
+			TranslateMessage(&msg);
+			DispatchMessage(&msg);
+		}
+
+		display();
+
+		SwapBuffers(hdc);
+	}
+
+	UnregisterClass(WINDOW_TITLE, wc.hInstance);
+
+	return true;
+}
+//--------------------------------------------------------------------

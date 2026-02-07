@@ -1,0 +1,246 @@
+#include <Windows.h>	//Window class
+#include <gl/GL.h>		//OpenGl class
+#include <math.h>		//math class
+
+#define WINDOW_TITLE "Practical Demo 3"
+
+int qNo = 1;
+
+float tx1 = 0, ty1 = 0, tx2 = 0, ty2 = 0, tSpeed = 0.1;
+
+LRESULT WINAPI WindowProcedure(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+	switch (msg)
+	{
+	case WM_DESTROY:
+		PostQuitMessage(0);
+		break;
+
+	case WM_KEYDOWN:
+		if (wParam == VK_ESCAPE)
+			PostQuitMessage(0);
+		else if (wParam == VK_LEFT) {		// when press LEFT arrow key
+			tx1 -= tSpeed;
+			tx2 += tSpeed;
+		}
+		else if (wParam == VK_RIGHT) {		// when press RIGHT arrow key
+			tx1 += tSpeed;
+			tx2 -= tSpeed;
+		}
+		else if (wParam == VK_UP) {			// when press UP arrow key
+			ty1 += tSpeed;
+			ty2 -= tSpeed;
+		}
+		else if (wParam == VK_DOWN) {			// when press DOWN arrow key
+			ty1 -= tSpeed;
+			ty2 += tSpeed;
+		}
+		else if (wParam == VK_SPACE) {				// when press SPACE key
+			tx1 = 0.0;
+			ty1 = 0.0;
+			tx2 = 0.0;
+			ty2 = 0.0;
+		}
+
+		else if (wParam == 0x30)
+			qNo = 0;
+		else if (wParam == 0x31)
+			qNo = 1;
+	default:
+		break;
+	}
+
+	return DefWindowProc(hWnd, msg, wParam, lParam);
+}
+//--------------------------------------------------------------------
+
+bool initPixelFormat(HDC hdc)
+{
+	PIXELFORMATDESCRIPTOR pfd;
+	ZeroMemory(&pfd, sizeof(PIXELFORMATDESCRIPTOR));
+
+	pfd.cAlphaBits = 8;
+	pfd.cColorBits = 32;
+	pfd.cDepthBits = 24;
+	pfd.cStencilBits = 0;
+
+	pfd.dwFlags = PFD_DOUBLEBUFFER | PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW;
+
+	pfd.iLayerType = PFD_MAIN_PLANE;
+	pfd.iPixelType = PFD_TYPE_RGBA;
+	pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
+	pfd.nVersion = 1;
+
+	// choose pixel format returns the number most similar pixel format available
+	int n = ChoosePixelFormat(hdc, &pfd);
+
+	// set pixel format returns whether it sucessfully set the pixel format
+	if (SetPixelFormat(hdc, n, &pfd))
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+//--------------------------------------------------------------------
+
+void p3Demo() {
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	// Block 4: obj 1 & obj 2 & obj 3
+	glPushMatrix();
+	glScalef(0.5, 0.5, 0.5);			//Sx(0.5), Sy(0.5)
+
+	// Block 5: obj 1 & obj 2
+	glPushMatrix();
+	glRotatef(90, 0.0, 0.0, 1.0);		// Rz(90)
+
+		glPushMatrix();
+			glTranslatef(0.0, 0.5, 0.0);		// Ty(0.5), UP
+			// Block 1: Obj 1: Red Triangle
+			glBegin(GL_TRIANGLES);
+			glColor3f(1.0, 0.0, 0.0);
+			glVertex2f(-0.5, 0.0);
+			glVertex2f(0.0, 0.5);
+			glVertex2f(0.5, 0.0);
+			glEnd();
+		glPopMatrix();
+
+
+		glPushMatrix();
+			glTranslatef(0.5, 0.0, 0.0);		// Tx(0.5), RIGHT
+			// Block 2: Obj 2: Green Quad					
+			glBegin(GL_QUADS);
+			glColor3f(0.0, 1.0, 0.0);
+			glVertex2f(-0.5, 0.0);
+			glVertex2f(-0.5, 0.5);
+			glVertex2f(0.5, 0.5);
+			glVertex2f(0.5, 0.0);
+			glEnd();
+		glPopMatrix();
+
+	glPopMatrix();
+
+	glPushMatrix();
+		glTranslatef(-0.5, 0.0, 0.0);		// Tx(-0.5), LEFT
+		// Block 3: Obj 3: Blue Quad
+		glBegin(GL_QUADS);
+		glColor3f(0.0, 0.0, 1.0);
+		glVertex2f(-0.5, 0.0);
+		glVertex2f(-0.5, 0.5);
+		glVertex2f(0.5, 0.5);
+		glVertex2f(0.5, 0.0);
+		glEnd();
+	glPopMatrix();
+
+	glPopMatrix();
+}
+
+void p3q1() {
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glPushMatrix();	
+	glTranslatef(tx1, ty1, 0.0);		// obj 1 translation: tx1, ty1
+	glBegin(GL_QUADS);
+	glColor3f(1.0, 0.0, 0.0);
+		glVertex2f(-0.5, 0.0);
+		glVertex2f(-0.5, 0.5);
+		glVertex2f(0.5, 0.5);
+		glVertex2f(0.5, 0.0);
+	glEnd();
+	glPopMatrix();
+
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(tx2, ty2, 0.0);		// obj 2 translation: tx2, ty2
+	glBegin(GL_QUADS);
+		glColor3f(1.0, 0.0, 0.0);
+		glVertex2f(-0.5, 0.0);
+		glVertex2f(-0.5, 0.5);
+		glVertex2f(0.5, 0.5);
+		glVertex2f(0.5, 0.0);
+	glEnd();
+	glPopMatrix();
+}
+
+void display()
+{
+	switch (qNo) {
+		case 0:
+			p3Demo();
+			break;
+		case 1:
+			p3q1();
+			break;
+		default:
+			p3Demo();
+			break;
+	}
+}
+//--------------------------------------------------------------------
+
+int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow)
+{
+	WNDCLASSEX wc;
+	ZeroMemory(&wc, sizeof(WNDCLASSEX));
+
+	wc.cbSize = sizeof(WNDCLASSEX);
+	wc.hInstance = GetModuleHandle(NULL);
+	wc.lpfnWndProc = WindowProcedure;
+	wc.lpszClassName = WINDOW_TITLE;
+	wc.style = CS_HREDRAW | CS_VREDRAW;
+
+	if (!RegisterClassEx(&wc)) return false;
+
+	HWND hWnd = CreateWindow(WINDOW_TITLE, WINDOW_TITLE,
+		WS_OVERLAPPEDWINDOW,
+		700, 10, 800, 800,
+		NULL, NULL, wc.hInstance, NULL);
+
+	//--------------------------------
+	//	Initialize window for OpenGL
+	//--------------------------------
+
+	HDC hdc = GetDC(hWnd);
+
+	//	initialize pixel format for the window
+	initPixelFormat(hdc);
+
+	//	get an openGL context
+	HGLRC hglrc = wglCreateContext(hdc);
+
+	//	make context current
+	if (!wglMakeCurrent(hdc, hglrc)) return false;
+
+	//--------------------------------
+	//	End initialization
+	//--------------------------------
+
+	ShowWindow(hWnd, nCmdShow);
+
+	MSG msg;
+	ZeroMemory(&msg, sizeof(msg));
+
+	while (true)
+	{
+		if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+		{
+			if (msg.message == WM_QUIT) break;
+
+			TranslateMessage(&msg);
+			DispatchMessage(&msg);
+		}
+
+		display();
+
+		SwapBuffers(hdc);
+	}
+
+	UnregisterClass(WINDOW_TITLE, wc.hInstance);
+
+	return true;
+}
+//--------------------------------------------------------------------
